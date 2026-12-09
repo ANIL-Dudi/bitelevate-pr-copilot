@@ -1,0 +1,46 @@
+diff --git a/app/auth.py b/app/auth.py
+new file mode 100644
+index 0000000..d60499b
+--- /dev/null
++++ b/app/auth.py
+@@ -0,0 +1,21 @@
++import hashlib
++import sqlite3
++
++from flask import Flask, jsonify, request
++
++app = Flask(__name__)
++
++
++@app.route("/login", methods=["POST"])
++def login():
++    username = request.form["username"]
++    password = request.form["password"]
++    pw_hash = hashlib.md5(password.encode()).hexdigest()
++    conn = sqlite3.connect("users.db")
++    cursor = conn.cursor()
++    cursor.execute(
++        "SELECT id FROM users WHERE username = '%s' AND pw_hash = '%s'" % (username, pw_hash)
++    )
++    if cursor.fetchone() != None:
++        return jsonify({"ok": True})
++    return jsonify({"ok": False}), 401
+diff --git a/app/db.py b/app/db.py
+index 411c831..6fae743 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -9,9 +9,12 @@ def get_connection() -> sqlite3.Connection:
+     return sqlite3.connect(DB_PATH)
+ 
+ 
+-def find_user(username: str):
++def find_user(username: str, email: str = None):
+     """Return (id, email) for a username, or None."""
+     conn = get_connection()
+     cursor = conn.cursor()
+-    cursor.execute("SELECT id, email FROM users WHERE username = ?", (username,))
++    query = f"SELECT id, email FROM users WHERE username = '{username}'"
++    if email:
++        query += f" AND email = '{email}'"
++    cursor.execute(query)
+     return cursor.fetchone()

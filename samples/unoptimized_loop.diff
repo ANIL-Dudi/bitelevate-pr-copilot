@@ -1,0 +1,35 @@
+diff --git a/reports/analytics.py b/reports/analytics.py
+index f544e60..1ec1d7b 100644
+--- a/reports/analytics.py
++++ b/reports/analytics.py
+@@ -4,3 +4,30 @@
+ def total_revenue(orders: list[dict]) -> float:
+     """Sum the amount of every order."""
+     return sum(order["amount"] for order in orders)
++
++
++def find_duplicate_emails(users):
++    """Return emails that appear more than once."""
++    duplicates = []
++    for i in range(len(users)):
++        for j in range(len(users)):
++            if i != j and users[i]["email"] == users[j]["email"]:
++                if users[i]["email"] not in duplicates:
++                    duplicates.append(users[i]["email"])
++    return duplicates
++
++
++def build_csv_report(rows):
++    """Render rows as CSV text."""
++    report = ""
++    for row in rows:
++        report += row["name"] + "," + str(row["total"]) + "\n"
++    return report
++
++
++def average_order_value(orders):
++    """Average order amount."""
++    total = 0
++    for order in orders:
++        total += order["amount"]
++    return total / len(orders)

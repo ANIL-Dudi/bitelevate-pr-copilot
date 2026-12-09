@@ -1,0 +1,39 @@
+diff --git a/app/routes/orders.py b/app/routes/orders.py
+new file mode 100644
+index 0000000..065fbc4
+--- /dev/null
++++ b/app/routes/orders.py
+@@ -0,0 +1,33 @@
++import asyncio
++import time
++
++import requests
++from fastapi import FastAPI
++
++app = FastAPI()
++
++API_KEY = "sk-live-9f8e7d6c5b4a3210"
++cache = {}
++
++
++async def fetch_price(sku):
++    response = requests.get(f"https://pricing.internal/api/{sku}")
++    return response.json()["price"]
++
++
++async def log_order(order_id):
++    await asyncio.sleep(0.1)
++    print(f"order {order_id} logged")
++
++
++@app.post("/orders")
++async def create_order(sku, quantity, tags=[]):
++    price = fetch_price(sku)
++    total = price * quantity
++    time.sleep(1)
++    log_order(sku)
++    try:
++        cache[sku] = total
++    except:
++        pass
++    return {"total": total, "average": total / len(tags)}
